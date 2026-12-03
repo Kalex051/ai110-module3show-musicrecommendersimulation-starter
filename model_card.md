@@ -2,110 +2,104 @@
 
 ## 1. Model Name  
 
-Give your model a short, descriptive name.  
-Example: **VibeFinder 1.0**  
+VibeMatch 1.0
 
 ---
 
 ## 2. Intended Use  
 
-Describe what your recommender is designed to do and who it is for. 
+VibeMatch 1.0 is a content-based music recommendation simulation built for classroom exploration and learning how preference-scoring models behave.
 
-Prompts:  
+It generates ranked song suggestions from a small catalog along with plain-language reasons explaining why each track earned its points.
 
-- What kind of recommendations does it generate  
-- What assumptions does it make about the user  
-- Is this for real users or classroom exploration  
+It assumes a user can describe what they want in the moment through a single preferred genre, a preferred mood, a target energy level, whether they like acoustic music, and how much each of those factors matters.
+
+It is designed strictly for educational experimentation and demonstration rather than production use with real streaming users.
 
 ---
 
 ## 3. How the Model Works  
 
-Explain your scoring approach in simple language.  
+Imagine you have a list of songs and a card showing what kind of vibe someone wants right now. VibeMatch 1.0 compares each song's traits to what the listener asked for and adds up points to see which tracks fit best.
 
-Prompts:  
+Song features used: Each track has a genre and mood label along with audio measurements such as energy and acousticness (while the catalog also includes tempo, valence, and danceability).
 
-- What features of each song are used (genre, energy, mood, etc.)  
-- What user preferences are considered  
-- How does the model turn those into a score  
-- What changes did you make from the starter logic  
+User preferences considered: The model looks at the listener's favorite genre, favorite mood, desired energy level, whether they prefer acoustic or nonacoustic sounds, and custom importance weights for each category.
 
-Avoid code here. Pretend you are explaining the idea to a friend who does not program.
+Turning preferences into a score: A song gets points if its genre or mood matches what the user picked, extra points the closer its energy is to the user's target energy, and points added or subtracted depending on whether its acousticness matches the user's acoustic preference.
+
+Changes from the starter logic: The implementation adds configurable feature weights so different traits can be emphasized or dialed back, deterministic tie breaking so rankings stay consistent, clear score explanations, and full compatibility across both the class/function interfaces and the command line runner.
 
 ---
 
 ## 4. Data  
 
-Describe the dataset the model uses.  
+The model uses the provided data/songs.csv file as its song catalog.
 
-Prompts:  
+Catalog size: There are 10 songs in the catalog.
 
-- How many songs are in the catalog  
-- What genres or moods are represented  
-- Did you add or remove data  
-- Are there parts of musical taste missing in the dataset  
+Genres and moods represented: The catalog spans multiple genres (such as pop, indie pop, lofi, and related styles) and moods (such as happy, chill, focused, and intense).
+
+Data modifications: No songs were added to or removed from data/songs.csv during this simulation.
+
+Missing parts of musical taste: The dataset is tiny and does not include lyrics, vocals, release era, artist popularity, cultural context, or how a listener's mood changes across different times of day or real listening history.
 
 ---
 
 ## 5. Strengths  
 
-Where does your system seem to work well  
+VibeMatch 1.0 works best when a listener has a clear mood or energy target and wants transparent, easy to follow suggestions.
 
-Prompts:  
+It gives sensible results for straightforward profiles such as upbeat pop/happy listening or calm, low energy lofi sessions.
 
-- User types for which it gives reasonable results  
-- Any patterns you think your scoring captures correctly  
-- Cases where the recommendations matched your intuition  
+It captures the intuition that matching overall energy and acoustic feel can keep a playlist cohesive even when exact tags differ slightly.
+
+Recommendations match intuition well when tracks align across multiple traits at once, such as Sunrise City in the pop/happy run or Library Rain and Midnight Coding in the chill lofi run.  
 
 ---
 
 ## 6. Limitations and Bias 
 
-Where the system struggles or behaves unfairly. 
+Because the catalog is small and the scoring rules are simple, the system has several blind spots and fairness risks.
 
-Prompts:  
+Features not considered: It ignores lyrics, language, tempo, danceability, valence, past skips or replays, and situational context like working out versus studying.
 
-- Features it does not consider  
-- Genres or moods that are underrepresented  
-- Cases where the system overfits to one preference  
-- Ways the scoring might unintentionally favor some users  
+Underrepresented genres or moods: Narrower or less common genres and moods have very few candidates in a 10 track list, leading to fewer relevant options.
+
+Overfitting to one preference: Giving a large weight to a single trait like exact genre or energy closeness can push other important mismatches into the top spots.
+
+Unintentional favoritism: Exact-word matching and high weights on familiar labels can favor tracks that match standard tags or well represented profiles while overlooking adjacent styles or less prominent artists.  
 
 ---
 
 ## 7. Evaluation  
 
-How you checked whether the recommender behaved as expected. 
+The model was checked using automated unit tests (pytest) and side-by-side runs from src/main.py using data/songs.csv.
 
-Prompts:  
+Profiles tested: We tested a default upbeat pop/happy profile (energy=0.80, likes_acoustic=False) and a chill lofi profile (energy=0.35, likes_acoustic=True) with higher weights on energy (2.5) and acousticness (1.5) and lower weights on genre and mood (1.0).
 
-- Which user profiles you tested  
-- What you looked for in the recommendations  
-- What surprised you  
-- Any simple tests or comparisons you ran  
+What we looked for: We checked that songs matching the requested traits scored higher, that ties broke consistently, that explanations matched the point math, and that changing weights shifted rankings logically.
 
-No need for numeric metrics unless you created some.
+What surprised us: Raising the energy and acoustic weights still allowed Focus Flow (lofi, focused) to score 4.88 even without an exact chill mood match because its low energy (0.40) and high acousticness (0.78) carried strong weight.
+
+Comparisons run: Comparing the default weights against the re-weighted lofi run showed how adjusting weights shifts rankings from strict label matching toward sonic similarity.
 
 ---
 
 ## 8. Future Work  
 
-Ideas for how you would improve the model next.  
+Several upgrades would make the simulation more realistic and helpful in future iterations.
 
-Prompts:  
+Additional features and preferences: Incorporate tempo_bpm, valence, and danceability into scoring, along with multi genre preferences or mood ranges.
 
-- Additional features or preferences  
-- Better ways to explain recommendations  
-- Improving diversity among the top results  
-- Handling more complex user tastes  
+Better explanations: Summarize why a runner up missed the top spot or highlight trade offs when a song matches energy well but misses mood.
+
+Improving diversity: Add diversity or novelty adjustments so top recommendations do not repeat near identical tracks or a single artist.
+
+Handling complex tastes: Blend content based matching with listening history and time of day context so recommendations adapt to changing listener moods.
 
 ---
 
 ## 9. Personal Reflection  
 
-A few sentences about your experience.  
-
-Prompts:  
-
-- What you learned about recommender systems  
-- Something unexpected or interesting you discovered  
-- How this changed the way you think about music recommendation apps  
+Building this project showed how a recommender turns raw numbers and labels into ranked lists through explicit rules and weights rather than magic. One interesting discovery was how much a small change in feature weights can reshape the top three songs, even on a 10 track list. It changed how I look at real music recommendation apps because now I notice how much their "for you" feeds depend on which signals the platform chooses to weigh most heavily and what gets left out of the data.
